@@ -1,0 +1,10 @@
+begin;
+set local role anon;
+select public.submit_endnote('{"participantName":"Rollback Test","classSection":"12 B","activity":"Dance","participation":"Solo","contact":"9000000000"}');
+do $$ begin perform public.submit_endnote('{"participantName":"Rollback Test","classSection":"12 B","activity":"Dance","participation":"Solo","contact":"9000000000"}');raise exception 'duplicate accepted'; exception when unique_violation then null;end $$;
+set local role authenticated;
+do $$ begin if exists(select from public.endnote where "participantName"='Rollback Test') then raise exception 'unauthorized';end if; end $$;
+set local request.jwt.claims='{"app_metadata":{"endnote_admin":true}}';
+update public.endnote set notes='verified' where "participantName"='Rollback Test' and created_at=now();
+delete from public.endnote where notes='verified' and "participantName"='Rollback Test' and created_at=now() returning registration_id,has_any_column_privilege('anon','public.endnote','select') can_read,has_any_column_privilege('anon','public.endnote','update') can_edit,has_table_privilege('anon','public.endnote','delete') can_delete,has_any_column_privilege('anon','public.endnote','insert') direct_insert;
+rollback;
