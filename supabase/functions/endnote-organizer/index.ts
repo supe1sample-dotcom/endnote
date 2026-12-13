@@ -1,10 +1,30 @@
-import {
-  createHash,
-  createHmac,
-  timingSafeEqual,
-  randomUUID,
-} from "node:crypto";
+import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
 const digest = "PASSWORD_DIGEST";
+const salt = "PASSWORD_SALT";
+async function verify(password: string) {
+  if (password.length > 128 || !/^[0-9a-f]{64}$/.test(digest)) return false;
+  const material = await crypto.subtle.importKey(
+    "raw",
+    toBytes(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      hash: "SHA-256",
+      salt: toBytes(salt),
+      iterations: 600000,
+    },
+    material,
+    256,
+  );
+  const hex = Array.from(new Uint8Array(bits), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+  return same(hex, digest);
+}
 const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const endpoint = Deno.env.get("SUPABASE_URL") + "/rest/v1/endnote";
 const sign = (value: string) =>
@@ -36,10 +56,7 @@ Deno.serve(async (req) => {
       const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
       const recent = (failures.get(ip) || []).filter((t) => now - t < 300000);
       if (recent.length >= 5) return reply(429);
-      if (
-        typeof payload !== "string" ||
-        !same(createHash("sha256").update(payload).digest("hex"), digest)
-      ) {
+      if (typeof payload !== "string" || !(await verify(payload))) {
         if (failures.size > 2000) failures.clear();
         failures.set(ip, [...recent, now]);
         return reply(401);
