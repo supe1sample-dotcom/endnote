@@ -175,28 +175,7 @@ function motion() {
     }),
   );
   nodes.forEach((n) => io.observe(n));
-  const cursor = document.querySelector<HTMLElement>(".cursor")!;
-  function pointer(ev: PointerEvent) {
-    if (
-      !matchMedia("(pointer:fine) and (prefers-reduced-motion:no-preference)")
-        .matches
-    )
-      return;
-    const target = (ev.target as Element).closest("button,a,summary");
-    cursor.style.transform =
-      "translate(" +
-      ev.clientX +
-      "px," +
-      ev.clientY +
-      "px) scale(" +
-      (target ? 1.8 : 1) +
-      ")";
-  }
-  window.addEventListener("pointermove", pointer);
-  return () => {
-    io.disconnect();
-    window.removeEventListener("pointermove", pointer);
-  };
+  return () => io.disconnect();
 }
 function Home() {
   const [passes, setPasses] = useState(false);
@@ -529,7 +508,6 @@ function Home() {
             <Form close={() => register(false)} />
           </Suspense>
         )}
-        <div className="cursor" aria-hidden="true" />
       </div>
     </>
   );

@@ -684,18 +684,6 @@ table button {
   color: #f3e8d5;
 }
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cursor {
-    position: fixed;
-    top: -12px;
-    left: -12px;
-    pointer-events: none;
-    border: 1px solid #e8ddca99;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    z-index: 5;
-    transition: transform 0.12s ease-out;
-  }
   @supports (animation-timeline: scroll()) {
     .ready picture img {
       animation: drift linear both;
@@ -863,9 +851,6 @@ table button {
   .admin {
     padding: 0;
   }
-}
-.cursor {
-  transform: translate(-50px, -50px);
 }
 .title em {
   text-wrap: balance;
