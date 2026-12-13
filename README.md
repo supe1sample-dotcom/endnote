@@ -69,3 +69,9 @@ Five unit tests, 15 browser cases across Chromium, Firefox and WebKit, and the s
 
 
 The repository copy of admin.sql is a template. Replace REPLACE_WITH_SERVER_TOKEN_SHA256 with the SHA-256 digest of the private server token before applying to a fresh database. The existing database is already configured.
+
+## Hosted dashboard
+
+Vercel serves /admin from index.html and forwards /api/organizer to the endnote-organizer Supabase Edge Function. Local Vite continues to use its separate loopback gateway. Only browser-safe Supabase settings are in .env.production. The production password is a random 192-bit access code in the owner's ignored .env.hosted-admin file. Never put it in Git or a VITE variable. Enter just the value following the equals sign.
+
+The Edge Function validates the access code and issues a signed 30-minute session kept in page memory. Signing out drops the browser token. A copied token remains valid until expiry or rotation. Failed-login limits are per running instance. The function uses its own authentication with verify_jwt disabled and restricts operations to ENDNOTE records. The server key is supplied by the Edge runtime. To rotate the code, generate 24 new random bytes encoded as base64url, store privately, substitute the SHA-256 hex digest of that string for PASSWORD_DIGEST in a private deployment copy, then redeploy endnote-organizer. This also invalidates earlier sessions. The repository template fails closed until configured.

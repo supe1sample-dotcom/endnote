@@ -28,7 +28,7 @@ export default function Admin() {
           ? "Incorrect password."
           : code === "429"
             ? "Too many attempts. Try again in five minutes."
-            : "Local sign-in unavailable. Check the server.",
+            : "Sign-in unavailable. Check your connection and try again.",
       );
     } finally {
       wait(false);
@@ -350,3 +350,4 @@ function Dashboard({ logout }: { logout: (reason?: string) => void }) {
     </>
   );
 }
+

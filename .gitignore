@@ -9,3 +9,4 @@ test-results
 # Local browser captures and original venue upload
 art/*.png
 !art/exec-*.png
+!/.env.production

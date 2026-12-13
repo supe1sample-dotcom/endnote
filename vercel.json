@@ -1,0 +1,18 @@
+{
+  "rewrites": [
+    { "source": "/admin", "destination": "/index.html" },
+    {
+      "source": "/api/organizer",
+      "destination": "https://vrhhdwujuxrtygtapxjf.supabase.co/functions/v1/endnote-organizer"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/admin",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ]
+}
